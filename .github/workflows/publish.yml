@@ -1,0 +1,53 @@
+# Takes the packages from the releases, signs them, and puts the repositories for apt and dnf on Pages.
+# By hand: gh workflow run publish -R carun/packages
+name: publish
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: publish
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # It alone has the key, and only the branch main may use it.
+    environment: signing
+    permissions:
+      contents: read
+    outputs:
+      any: ${{ steps.fetch.outputs.any }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: fetch
+        run: |
+          tools/fetch.sh in
+          echo "any=$(ls in | grep -c . || true)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.fetch.outputs.any != '0'
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y apt-utils createrepo-c rpm gnupg > /dev/null
+      - if: steps.fetch.outputs.any != '0'
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill all; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s' "$SIGNING_SUBKEY" | gpg --batch --quiet --import
+          tools/site.sh in site
+        env:
+          SIGNING_SUBKEY: ${{ secrets.SIGNING_SUBKEY }}
+      - if: steps.fetch.outputs.any != '0'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+  deploy:
+    needs: build
+    if: needs.build.outputs.any != '0'
+    runs-on: ubuntu-24.04
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

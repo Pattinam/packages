@@ -11,7 +11,7 @@ in=$(realpath "${1:?the packages}")
 [ ! -e "${2:?the site}" ] || { echo "site.sh: $2 is there already" >&2; exit 2; }
 mkdir -p "$2"
 site=$(realpath "$2")
-url=${URL:-https://carun.github.io/packages}
+url=${URL:-https://arunc.dev/packages}
 public=${PUBLIC:-$here/key.asc}
 
 # The newest signing key in key.asc that has not run out: the ring has to have exactly this one.

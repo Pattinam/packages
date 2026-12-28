@@ -1,7 +1,7 @@
 # Packages by carun
 
 Repositories for apt and dnf with [berth](https://github.com/carun/berth), a desktop app for Podman containers. How to
-use them is on [their page](https://carun.github.io/packages/), once the first release is out.
+use them is on [their page](https://arunc.dev/packages/), once the first release is out.
 
 ## How it works
 - A release of an app holds its `.deb` and `.rpm`, made by the app's own Action. This repository builds nothing.
@@ -14,7 +14,8 @@ use them is on [their page](https://carun.github.io/packages/), once the first r
 GitHub stops the daily run after 60 days without a commit here. Then start it by hand, and enable it again.
 
 ## The key
-- The main key is made by `tools/make-key.sh` and lies on a USB stick, not on any computer. It signs no packages.
+- The main key is made by `tools/make-key.sh`, which locks it with a passphrase. The owner keeps it, and it is not on
+  GitHub. It signs no packages.
 - The key that signs packages belongs to it. It is a secret of this repository's environment `signing`, which only the
   branch `main` may use.
 - `key.asc` is for everyone. The signing key lasts three years; `tools/make-key.sh --renew` makes the next one. Then

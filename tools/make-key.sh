@@ -1,28 +1,35 @@
 #!/bin/bash
-# Makes the key that signs the packages. You run it once, by yourself, with a USB stick in the computer:
+# Makes the key that signs the packages. You run it once, in a terminal of your own:
 #
-#   tools/make-key.sh /media/you/STICK
+#   tools/make-key.sh FILE             the main key is written there, for you to keep
+#   tools/make-key.sh --renew FILE     another signing key, when the old one is about to run out
 #
-# It is made in memory, and nothing secret is printed or left on the disk:
-# - the main key goes to the stick, locked with a passphrase that you are asked for. It is needed only to make a new
-#   signing key in some years, or to declare one lost;
+# It needs gpg and gh. The key is made in memory, and nothing secret is printed:
+# - the main key goes into FILE, locked with a passphrase that gpg asks you for. It is plain text, so a password
+#   manager can hold it too. It is needed only to make a new signing key in some years, or to declare one lost.
+#   Whoever has the file and the passphrase can sign in your name: keep the two apart, and FILE out of any repository;
 # - the signing key goes straight to GitHub, as a secret that only the Action here can read;
 # - key.asc, which everyone may have, goes into this folder, to be committed.
-#
-#   tools/make-key.sh --renew /media/you/STICK     another signing key, when the old one is about to run out
 set -euo pipefail
-cd "$(dirname "$(dirname "$(realpath "$0")")")"
+no() { echo "make-key.sh: $*" >&2; exit 2; }
 renew=
 [ "${1-}" != --renew ] || { renew=1; shift; }
-stick=${1:?the folder of the USB stick}
+case ${1-} in ""|-*) sed -n '2,/^set /{/^#/p}' "$0"; exit 2 ;; esac
+file=$(realpath -m "$1")
+here=$(dirname "$(dirname "$(realpath "$0")")")
+cd "$here"
 repo=${REPO:-carun/packages}
-main=$stick/carun-packages-main-key.gpg
-[ -d "$stick" ] && [ -w "$stick" ] || { echo "make-key.sh: $stick is no folder that can be written" >&2; exit 2; }
-case $(findmnt -no FSTYPE -T "$stick") in tmpfs|ramfs) [ -n "${TRY-}" ] || { echo "make-key.sh: $stick is in memory, and would be gone" >&2; exit 2; } ;; esac
-[ "$(stat -c %d "$stick")" != "$(stat -c %d "$HOME")" ] || { echo "make-key.sh: $stick is on the disk of your home folder, not on a stick" >&2; exit 2; }
-gh api "repos/$repo/environments/signing" > /dev/null || { echo "make-key.sh: gh cannot reach $repo, or it has no environment named signing" >&2; exit 2; }
-if [ -n "$renew" ]; then [ -s "$main" ] || { echo "make-key.sh: there is no $main" >&2; exit 2; }
-else [ ! -e "$main" ] && [ ! -e key.asc ] || { echo "make-key.sh: there is a key already. For a new signing key: --renew" >&2; exit 2; }; fi
+for need in gpg gh; do command -v $need > /dev/null || no "$need is missing"; done
+case $file in "$here"/*) no "$file is in this repository, which is public" ;; esac
+if [ -n "$renew" ]; then
+    [ -s key.asc ] || no "there is no key.asc to renew"
+    [ -s "$file" ] || no "there is no $file"
+else
+    [ ! -e key.asc ] || no "there is a key already. For a new signing key: --renew"
+    [ ! -e "$file" ] || no "$file is there already"
+    [ -d "$(dirname "$file")" ] && [ -w "$(dirname "$file")" ] || no "nothing can be written to $(dirname "$file")"
+fi
+gh api "repos/$repo/environments/signing" > /dev/null || no "gh cannot reach $repo, or it has no environment named signing"
 
 umask 077
 GNUPGHOME=$(mktemp -d -p /dev/shm)
@@ -33,30 +40,31 @@ export GPG_TTY
 quiet=(gpg --batch --quiet --pinentry-mode loopback --passphrase "")
 
 if [ -n "$renew" ]; then
-    gpg --quiet --decrypt "$main" | "${quiet[@]}" --import
+    key=$(gpg --batch --with-colons --show-keys key.asc 2> /dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
+    gpg --quiet --decrypt "$file" > "$GNUPGHOME/main" || no "$file did not open"
+    "${quiet[@]}" --import "$GNUPGHOME/main" 2> /dev/null || no "$file holds no key"
+    gpg --batch --with-colons --list-secret-keys 2> /dev/null | grep -q "^fpr:*$key:" || no "$file holds another key than the one in key.asc"
+    # The signing keys until now: packages signed with them are still about.
+    "${quiet[@]}" --import key.asc 2> /dev/null
 else
     # RSA, for the older systems that still cannot read the newer kinds.
-    "${quiet[@]}" --quick-gen-key "carun packages <carun@protonmail.com>" rsa4096 cert never
+    "${quiet[@]}" --quick-gen-key "carun packages <carun@protonmail.com>" rsa4096 cert never 2> /dev/null
+    key=$(gpg --batch --with-colons --list-secret-keys 2> /dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
+    "${quiet[@]}" --armor --export-secret-keys "$key" > "$GNUPGHOME/main"
+    echo "Choose a passphrase for the main key."
+    gpg --quiet --no-symkey-cache --armor --symmetric --cipher-algo AES256 --output "$GNUPGHOME/locked" "$GNUPGHOME/main"
+    echo "Once more, to be sure that it opens again."
+    gpgconf --kill gpg-agent
+    gpg --quiet --decrypt "$GNUPGHOME/locked" | cmp -s - "$GNUPGHOME/main" || no "it did not open. Nothing was kept; try again"
+    cp "$GNUPGHOME/locked" "$file"
+    sync "$file"
+    cmp -s "$GNUPGHOME/locked" "$file" || no "$file was not written whole"
+    echo "The main key is in $file."
 fi
-key=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+
 "${quiet[@]}" --quick-add-key "$key" rsa4096 sign 3y
-new=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { last = $10 } END { print last }')
-
-echo "Choose a passphrase for the main key on the stick, and keep it somewhere else than the stick."
-"${quiet[@]}" --armor --export-secret-keys "$key" > "$GNUPGHOME/main"
-rm -f "$main.new"
-gpg --quiet --no-symkey-cache --symmetric --cipher-algo AES256 --output "$main.new" "$GNUPGHOME/main"
-sync "$main.new"
-echo "Once more, to be sure that it opens again:"
-gpgconf --kill gpg-agent
-gpg --quiet --decrypt "$main.new" | cmp - "$GNUPGHOME/main"
-mv "$main.new" "$main"
-[ -n "$renew" ] || cp "$GNUPGHOME/openpgp-revocs.d/$key.rev" "$stick/carun-packages-revoke.asc"
-sync "$stick"
-
+new=$(gpg --batch --with-colons --list-secret-keys 2> /dev/null | awk -F: '$1 == "fpr" { last = $10 } END { print last }')
 "${quiet[@]}" --armor --export-secret-subkeys "$new!" | gh secret set SIGNING_SUBKEY --env signing -R "$repo"
-gpg --batch --armor --export "$key" > key.asc
-chmod 644 key.asc
-echo
-echo "Done. The main key is only on the stick: take it out and put it away."
-echo "Now commit key.asc. Its fingerprint: $key"
+gpg --batch --armor --export "$key" > "$GNUPGHOME/public"
+install -m 644 "$GNUPGHOME/public" key.asc
+echo "The signing key is on GitHub. Now commit key.asc. Its fingerprint: $key"

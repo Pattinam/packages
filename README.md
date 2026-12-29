@@ -16,8 +16,8 @@ GitHub stops the daily run after 60 days without a commit here. Then start it by
 ## The key
 - The main key is made by `tools/make-key.sh`, which locks it with a passphrase. The owner keeps it, and it is not on
   GitHub. It signs no packages.
-- The key that signs packages belongs to it. It is a secret of this repository's environment `signing`, which only the
-  branch `main` may use.
+- The key that signs packages belongs to it. The owner has a copy, locked in the same way, and it is a secret of this
+  repository's environment `signing`, which only the branch `main` may use.
 - `key.asc` is for everyone. The signing key lasts three years; `tools/make-key.sh --renew` makes the next one. Then
   everybody has to fetch `key.asc` again: say so in good time.
 

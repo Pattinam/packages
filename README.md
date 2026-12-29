@@ -1,7 +1,7 @@
 # Packages by pattinam
 
 Repositories for apt and dnf with [berth](https://github.com/pattinam/berth), a desktop app for Podman containers. How to
-use them is on [their page](https://packages.arunc.dev/), once the first release is out.
+use them is on [their page](https://packages.arunc.dev/).
 
 ## How it works
 - A release of an app holds its `.deb` and `.rpm`, made by the app's own Action. This repository builds nothing.
@@ -24,5 +24,7 @@ GitHub stops the daily run after 60 days without a commit here. Then start it by
 ## Trying it
 `tools/test.sh FOLDER` does the whole way with a key that is thrown away: it installs the packages on Debian, Ubuntu
 and Fedora in containers, and sees that a package which was changed afterwards is refused.
+
+`tools/test-page.sh` reads the commands from the published page and runs them on the same systems, as they stand there.
 
 Everything here is free software under the GNU GPL, version 3 or later.

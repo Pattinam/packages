@@ -11,6 +11,8 @@ out=${1:?where to}
 mkdir -p "$out"
 while read -r repo keep; do
     case $repo in ""|"#"*) continue ;; esac
+    # As GitHub writes it: attestations tell capitals from small letters.
+    repo=$(gh api "repos/$repo" --jq .full_name < /dev/null)
     tags=$(gh release list -R "$repo" --exclude-drafts --exclude-pre-releases --limit "$keep" --json tagName --jq '.[].tagName')
     [ -n "$tags" ] || { echo "$repo has no release yet"; continue; }
     for tag in $tags; do

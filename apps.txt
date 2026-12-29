@@ -1,2 +1,2 @@
 # Whose releases are taken: the repository, and how many of its last versions stay.
-carun/berth 3
+pattinam/berth 3

@@ -18,7 +18,7 @@ case ${1-} in ""|-*) sed -n '2,/^set /{/^#/p}' "$0"; exit 2 ;; esac
 file=$(realpath -m "$1")
 here=$(dirname "$(dirname "$(realpath "$0")")")
 cd "$here"
-repo=${REPO:-carun/packages}
+repo=${REPO:-pattinam/packages}
 for need in gpg gh; do command -v $need > /dev/null || no "$need is missing"; done
 case $file in "$here"/*) no "$file is in this repository, which is public" ;; esac
 if [ -n "$renew" ]; then
@@ -48,7 +48,7 @@ if [ -n "$renew" ]; then
     "${quiet[@]}" --import key.asc 2> /dev/null
 else
     # RSA, for the older systems that still cannot read the newer kinds.
-    "${quiet[@]}" --quick-gen-key "carun packages <carun@protonmail.com>" rsa4096 cert never 2> /dev/null
+    "${quiet[@]}" --quick-gen-key "pattinam packages <carun@protonmail.com>" rsa4096 cert never 2> /dev/null
     key=$(gpg --batch --with-colons --list-secret-keys 2> /dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
     "${quiet[@]}" --armor --export-secret-keys "$key" > "$GNUPGHOME/main"
     echo "Choose a passphrase for the main key."

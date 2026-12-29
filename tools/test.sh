@@ -34,9 +34,9 @@ in_a -v "$here:/here:ro" -v "$in:/in:ro" -v "$T:/work" docker.io/library/ubuntu:
     chmod -R a+rX /work'
 
 deb='set -e; export DEBIAN_FRONTEND=noninteractive
-    install -d /etc/apt/keyrings; cp /site/key.asc /etc/apt/keyrings/carun.asc; cp /site/carun.sources /etc/apt/sources.list.d/
+    install -d /etc/apt/keyrings; cp /site/key.asc /etc/apt/keyrings/pattinam.asc; cp /site/pattinam.sources /etc/apt/sources.list.d/
     apt-get -qq update; apt-get -qq install -y --no-install-recommends berth > /dev/null 2>&1; berth --version'
-rpm='set -e; cp /site/carun.repo /etc/yum.repos.d/
+rpm='set -e; cp /site/pattinam.repo /etc/yum.repos.d/
     dnf -q -y install --setopt=install_weak_deps=False berth > /dev/null 2>&1; berth --version'
 wrong=0
 try() { # in the background, so what is wrong is told by how it ends: what, image, site, script, whether it should work

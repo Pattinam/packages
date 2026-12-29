@@ -11,7 +11,7 @@ in=$(realpath "${1:?the packages}")
 [ ! -e "${2:?the site}" ] || { echo "site.sh: $2 is there already" >&2; exit 2; }
 mkdir -p "$2"
 site=$(realpath "$2")
-url=${URL:-https://arunc.dev/packages}
+url=${URL:-https://packages.arunc.dev}
 public=${PUBLIC:-$here/key.asc}
 
 # The newest signing key in key.asc that has not run out: the ring has to have exactly this one.
@@ -32,7 +32,7 @@ d=dists/stable/main/binary-amd64
 mkdir -p "$d"
 apt-ftparchive --arch amd64 packages pool > "$d/Packages"
 gzip -9nk "$d/Packages"
-apt-ftparchive -o APT::FTPArchive::Release::Origin=carun -o APT::FTPArchive::Release::Label=carun \
+apt-ftparchive -o APT::FTPArchive::Release::Origin=pattinam -o APT::FTPArchive::Release::Label=pattinam \
     -o APT::FTPArchive::Release::Suite=stable -o APT::FTPArchive::Release::Codename=stable \
     -o APT::FTPArchive::Release::Architectures=amd64 -o APT::FTPArchive::Release::Components=main \
     release dists/stable > "$site/Release"
@@ -53,17 +53,17 @@ rm -rf "$db"
 createrepo_c --quiet .
 sign --armor --detach-sign -o repodata/repomd.xml.asc repodata/repomd.xml
 
-cat > "$site/carun.sources" <<S
+cat > "$site/pattinam.sources" <<S
 Types: deb
 URIs: $url/apt
 Suites: stable
 Components: main
 Architectures: amd64
-Signed-By: /etc/apt/keyrings/carun.asc
+Signed-By: /etc/apt/keyrings/pattinam.asc
 S
-cat > "$site/carun.repo" <<S
-[carun]
-name=Packages by carun
+cat > "$site/pattinam.repo" <<S
+[pattinam]
+name=Packages by pattinam
 baseurl=$url/rpm
 gpgkey=$url/key.asc
 gpgcheck=1

@@ -1,5 +1,5 @@
 # Takes the packages from the releases, signs them, and puts the repositories for apt and dnf on Pages.
-# By hand: gh workflow run publish -R carun/packages
+# By hand: gh workflow run publish -R pattinam/packages
 name: publish
 on:
   schedule:

@@ -1,11 +1,11 @@
-# Packages by carun
+# Packages by pattinam
 
-Repositories for apt and dnf with [berth](https://github.com/carun/berth), a desktop app for Podman containers. How to
-use them is on [their page](https://arunc.dev/packages/), once the first release is out.
+Repositories for apt and dnf with [berth](https://github.com/pattinam/berth), a desktop app for Podman containers. How to
+use them is on [their page](https://packages.arunc.dev/), once the first release is out.
 
 ## How it works
 - A release of an app holds its `.deb` and `.rpm`, made by the app's own Action. This repository builds nothing.
-- Once a day, or with `gh workflow run publish -R carun/packages`, the Action here takes the last releases of every app
+- Once a day, or with `gh workflow run publish -R pattinam/packages`, the Action here takes the last releases of every app
   in `apps.txt`. `tools/fetch.sh` checks by GitHub's attestations that each file was made by that app's workflow for
   releases, at that tag, and stops if one was not.
 - `tools/site.sh` signs the packages and the lists, and the result goes to GitHub Pages. It is not kept in git.

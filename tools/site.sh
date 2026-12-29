@@ -11,7 +11,7 @@ in=$(realpath "${1:?the packages}")
 [ ! -e "${2:?the site}" ] || { echo "site.sh: $2 is there already" >&2; exit 2; }
 mkdir -p "$2"
 site=$(realpath "$2")
-url=${URL:-https://packages.arunc.dev}
+url=${URL:-https://software.arunc.dev}
 public=${PUBLIC:-$here/key.asc}
 
 # The newest signing key in key.asc that has not run out: the ring has to have exactly this one.
@@ -70,5 +70,6 @@ gpgcheck=1
 repo_gpgcheck=1
 enabled=1
 S
-sed "s|@URL@|$url|g" "$here/index.html" > "$site/index.html"
+version=$(awk '$1 == "Package:" { p = $2 } $1 == "Version:" && p == "berth" { print $2 }' "$site/apt/$d/Packages" | sort -V | tail -n 1)
+PUBLIC=$public "$here/tools/page.sh" "$site" "$url" "$version"
 echo "site.sh: $(ls "$site/apt/pool" | wc -l) for apt, $(ls "$site"/rpm/*.rpm | wc -l) for dnf, signed by $key"

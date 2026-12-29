@@ -1,7 +1,7 @@
-# Packages by pattinam
+# Software and packages
 
-Repositories for apt and dnf with [berth](https://github.com/pattinam/berth), a desktop app for Podman containers. How to
-use them is on [their page](https://packages.arunc.dev/).
+The page at [software.arunc.dev](https://software.arunc.dev/), and the repositories for apt and dnf behind it, which hold
+[berth](https://github.com/pattinam/berth), a desktop app for Podman containers.
 
 ## How it works
 - A release of an app holds its `.deb` and `.rpm`, made by the app's own Action. This repository builds nothing.
@@ -20,6 +20,12 @@ GitHub stops the daily run after 60 days without a commit here. Then start it by
   repository's environment `signing`, which only the branch `main` may use.
 - `key.asc` is for everyone. The signing key lasts three years; `tools/make-key.sh --renew` makes the next one. Then
   everybody has to fetch `key.asc` again: say so in good time.
+
+## The page
+It is in `page/`, plain HTML, CSS and a little script, with the look of [arunc.dev](https://arunc.dev). Its fonts are
+served with it, so that nobody else learns who reads it; they are under the SIL Open Font License. To see a change:
+
+    tools/page.sh /tmp/page && python3 -m http.server -d /tmp/page
 
 ## Trying it
 `tools/test.sh FOLDER` does the whole way with a key that is thrown away: it installs the packages on Debian, Ubuntu

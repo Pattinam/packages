@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software by Arun Chandrasekaran</title>
+<meta name="description" content="Apps for Linux and works for the browser by Arun Chandrasekaran: berth, Dēvālayam, Kural Graph, wtmp and others.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Software by Arun Chandrasekaran">
+<meta property="og:description" content="Apps for Linux and works for the browser: berth, Dēvālayam, Kural Graph, wtmp and others.">
+<meta property="og:url" content="@URL@/">
+<meta property="og:image" content="@URL@/share.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>
+  // The same names as on arunc.dev; the computer's own choice until the button is pressed.
+  (() => {
+    let t = null
+    try { t = localStorage.getItem('theme') } catch {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    document.documentElement.dataset.theme = t
+  })()
+</script>
+</head>
+<body>
+<a class="skip" href="#list">Skip to the list</a>
+<header class="bar">
+  <a class="wordmark" href="https://arunc.dev/">Arun Chandrasekaran</a>
+  <a href="https://arunc.dev/essays/">Essays</a>
+  <a href="https://github.com/pattinam">GitHub</a>
+  <button id="theme" type="button" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></g></svg>
+    <span></span>
+  </button>
+</header>
+
+<main>
+<div class="wrap head">
+  <h1>Software</h1>
+  <p>Apps for your own computer, and places to walk into from the browser. All of it is free to use.</p>
+</div>
+
+<nav class="wrap" id="list" aria-label="All of it">
+  <ul class="schedule">
+    <li><a href="#berth">berth</a><span>Podman containers, by project, here and on other computers</span><i>Linux app</i></li>
+    <li><a href="#devalayam">Dēvālayam</a><span>Ancient temples of Bhāratam, raised again in 3D</span><i>Browser</i></li>
+    <li><a href="#kural">Kural Graph</a><span>The Tirukkural, and how its couplets hang together</span><i>Browser</i></li>
+    <li><a href="#wtmp">wtmp</a><span>Who logged in to a Linux machine, when, and from where</span><i>Terminal</i></li>
+    <li><a href="#others">And smaller things</a><span>Books in Tamil, a benchmark, a model of karma</span><i>Browser, source</i></li>
+  </ul>
+</nav>
+
+<section class="wrap work" id="berth" aria-labelledby="berth-h">
+  <div class="about">
+    <h2 id="berth-h">berth</h2>
+    <p>A fast desktop app for Podman. It groups containers by project, shows what each of them uses, and reaches other computers over SSH. Everything in it has a key.</p>
+    <p class="links"><a href="https://github.com/pattinam/berth">Source on GitHub</a><small>Version @VERSION@, GPL-3.0-or-later</small></p>
+  </div>
+  <figure class="shot">
+    <img class="day" src="berth-light.webp" width="2000" height="1250" alt="berth, showing three projects as stacks of boxes sized by memory, and the containers of one of them with its logs">
+    <img class="night" src="berth-dark.webp" width="2000" height="1250" loading="lazy" alt="berth in its dark colours, showing three projects and the containers of one of them">
+  </figure>
+  <div class="install">
+    <h3>Debian 12, Ubuntu 22.04 and later</h3>
+    <pre tabindex="0" data-for="debian">sudo install -d /etc/apt/keyrings
+sudo curl -fsSo /etc/apt/keyrings/pattinam.asc @URL@/key.asc
+sudo curl -fsSo /etc/apt/sources.list.d/pattinam.sources @URL@/pattinam.sources
+sudo apt update &amp;&amp; sudo apt install berth</pre>
+    <h3>Fedora</h3>
+    <pre tabindex="0" data-for="fedora">sudo curl -fsSo /etc/yum.repos.d/pattinam.repo @URL@/pattinam.repo
+sudo dnf install berth</pre>
+    <p>For x86-64 processors. New versions then come with the updates of the system. <a href="https://github.com/pattinam/packages">How the packages are made and signed</a></p>
+  </div>
+</section>
+
+<section class="temple" id="devalayam" aria-labelledby="devalayam-h">
+  <div class="stage">
+    <img src="somanatha-ruin.webp" width="2400" height="1200" loading="lazy" alt="Sōmanātham as a ruin: broken walls without a roof, behind a mound of earth">
+    <img class="raised" src="somanatha-rebuilt.webp" width="2400" height="1200" loading="lazy" alt="Sōmanātham rebuilt: a tall tower over the hall, Nandī before the steps, and two rows of lamps leading in">
+  </div>
+  <div class="wrap">
+    <div class="about">
+      <h2 id="devalayam-h">Dēvālayam</h2>
+      <p>The ancient temples of Bhāratam, raised again from surveys and photographs. Choose a lamp on the map, walk in through the gateway, and worship the mūrti. Every part says how well it is known. Ten temples are open.</p>
+      <p class="links"><a class="go" href="https://arunc.dev/devalayam">Open the map</a></p>
+    </div>
+    <label class="raise"><span>Ruin</span><input type="range" min="0" max="100" value="100" aria-label="Sōmanātham, from ruin to rebuilt"><span>Rebuilt</span></label>
+    <p class="caption">Sōmanātham in Gujarāt, on the exact line that leads to the mūrti.</p>
+  </div>
+</section>
+
+<div class="wrap pair">
+  <section id="kural" aria-labelledby="kural-h">
+    <figure class="shot">
+      <img class="day" src="kural-light.webp" width="1560" height="975" loading="lazy" alt="The Tirukkural as a dome of points: chapters around the foot, couplets above them, and lines to the ideas they share">
+      <img class="night" src="kural-dark.webp" width="1560" height="975" loading="lazy" alt="The Tirukkural as a dome of points on black: chapters around the foot, couplets above, and lines to the ideas they share">
+    </figure>
+    <h2 id="kural-h">Kural Graph</h2>
+    <p>All 1,330 couplets of the Tirukkural in Tamil, with a plain reading and the commentary of Parimēlaḻagar. Follow an idea from one couplet to the next, ask questions of the text, and keep your own reflections in private.</p>
+    <p class="links"><a href="https://arunc.dev/kural/">Open Kural Graph</a></p>
+  </section>
+  <section id="wtmp" aria-labelledby="wtmp-h">
+    <figure class="shot">
+      <img src="wtmp.webp" width="1260" height="880" loading="lazy" alt="wtmp in a terminal: a calendar and columns of logins, who is on now, and what deserves a look">
+    </figure>
+    <h2 id="wtmp-h">wtmp</h2>
+    <p>The login history of a Linux machine as a dashboard in the terminal, as short reports, or as the classic <code>last</code>. It needs a system that records logins with wtmpdb.</p>
+    <pre tabindex="0">cargo install wtmp</pre>
+    <p class="links"><a href="https://github.com/carun/wtmp">Source and ready-made programs</a><small>BSD-2-Clause</small></p>
+  </section>
+</div>
+
+<section class="wrap" id="others" aria-labelledby="others-h">
+  <h2 id="others-h">And smaller things</h2>
+  <ul class="schedule">
+    <li><a href="https://arunc.dev/tamil-translations/">Books in Tamil</a><span>Translations of books on meditation</span><i>Browser</i></li>
+    <li><a href="https://github.com/carun/tts-bench">tts-bench</a><span>How fast and how clearly five open engines speak, measured on a GB10</span><i>Python</i></li>
+    <li><a href="https://github.com/carun/theravada_karma_hmm">A model of karma</a><span>Karma and the defilements after Thēravāda sources, as a hidden Markov model</span><i>Python</i></li>
+    <li><a href="https://github.com/pattinam/berth-blood">berth in Blood</a><span>The same app, written again in a young language</span><i>Linux app</i></li>
+    <li><a href="https://github.com/pattinam/wtmp-blood">wtmp in Blood</a><span>The same tool, with its dashboard redrawn</span><i>Terminal</i></li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://arunc.dev/">arunc.dev</a><a href="https://arunc.dev/contact/">Contact</a><a href="https://github.com/pattinam">Pattinam on GitHub</a><a href="key.asc">Key of the packages</a></p>
+    <p class="print">@KEY@</p>
+  </div>
+</footer>
+<script src="page.js"></script>
+</body>
+</html>

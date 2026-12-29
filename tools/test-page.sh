@@ -5,14 +5,13 @@
 #
 # It needs podman and python3. Everything happens in containers that go away again.
 set -euo pipefail
-url=${1:-https://packages.arunc.dev}
+url=${1:-https://software.arunc.dev}
 page=$(curl -fsS "$url/")
-# The commands under the heading that has the word $1.
+# The commands for the system $1.
 commands() { python3 -c '
 import html, re, sys
-part = [p for p in sys.stdin.read().split("<h2>")[1:] if sys.argv[1] in p.split("</h2>")[0]][0]
-print(html.unescape(re.search("<pre>(.*?)</pre>", part, re.S).group(1)))' "$1" <<< "$page"; }
-debian=$(commands Debian) fedora=$(commands Fedora)
+print(html.unescape(re.search("<pre[^>]*data-for=\"%s\"[^>]*>(.*?)</pre>" % sys.argv[1], sys.stdin.read(), re.S).group(1)))' "$1" <<< "$page"; }
+debian=$(commands debian) fedora=$(commands fedora)
 # What a container lacks beside a computer: sudo, curl, and someone who answers yes.
 sudo='printf "#!/bin/sh\nexec \"\$@\"\n" > /usr/local/bin/sudo; chmod +x /usr/local/bin/sudo'
 apt='export DEBIAN_FRONTEND=noninteractive; echo "APT::Get::Assume-Yes \"true\";" > /etc/apt/apt.conf.d/yes

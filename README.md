@@ -33,4 +33,5 @@ and Fedora in containers, and sees that a package which was changed afterwards i
 
 `tools/test-page.sh` reads the commands from the published page and runs them on the same systems, as they stand there.
 
-Everything here is free software under the GNU GPL, version 3 or later.
+Apache 2.0, see [LICENSE](LICENSE). The fonts of the page are under the SIL Open Font License, and each app has its own
+license.

@@ -33,5 +33,5 @@ and Fedora in containers, and sees that a package which was changed afterwards i
 
 `tools/test-page.sh` reads the commands from the published page and runs them on the same systems, as they stand there.
 
-Apache 2.0, see [LICENSE](LICENSE). The fonts of the page are under the SIL Open Font License, and each app has its own
-license.
+Copyright 2026-2027 Arun Chandrasekaran. Apache 2.0, see [LICENSE](LICENSE). The fonts of the page are
+under the SIL Open Font License, and each app has its own license.
